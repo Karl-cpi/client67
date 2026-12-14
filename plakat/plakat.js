@@ -5,9 +5,9 @@ const { applyTheme } = require(process.env.SKILL_DIR + "/scripts/apply_theme.js"
 const OUT = process.argv[2] || "plakat.pptx";
 
 // Nur drei Farben auf weißem Papier:
-// Anthrazit für Text, gedecktes Weinrot für Überschriften/Nummern/Zitat, Hellgrau für Flächen.
+// Anthrazit für Text, gedecktes Dunkelblau für Überschriften/Nummern/Zitat, Hellgrau für Flächen.
 const INK = "262626";
-const RED = "8A2F2F";
+const RED = "2E4A66"; // gedecktes Dunkelblau (Akzentfarbe)
 const GREY_BG = "E9E9E9";
 
 const THEME = {
