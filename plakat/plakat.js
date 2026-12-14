@@ -4,18 +4,11 @@ const { applyTheme } = require(process.env.SKILL_DIR + "/scripts/apply_theme.js"
 
 const OUT = process.argv[2] || "plakat.pptx";
 
-// Farben: Schwarz/Weiß als Grundlage, Rot nur für Überschriften des ganzen Plakats,
-// je eine feste Farbe pro Widerstandsform (Karte, Zeitleiste, Legende, Zitat).
-const INK = "1A1A1A";
-const GREY_TXT = "555555";
-const GREY_BG = "EDEDED";
-const RED = "9B1C1C";
-const CAT = {
-  kirche: { c: "5B3A78", tint: "EFEAF3", name: "kirchlich" },
-  studis: { c: "1F5F7A", tint: "E5EEF2", name: "studentisch" },
-  militaer: { c: "4E5A3A", tint: "ECEFE6", name: "militärisch" },
-  zivil: { c: "A0541E", tint: "F6ECE2", name: "zivil" },
-};
+// Nur drei Farben auf weißem Papier:
+// Anthrazit für Text, gedecktes Weinrot für Überschriften/Nummern/Zitat, Hellgrau für Flächen.
+const INK = "262626";
+const RED = "8A2F2F";
+const GREY_BG = "E9E9E9";
 
 const THEME = {
   name: "Widerstand Plakat",
@@ -23,9 +16,9 @@ const THEME = {
   bodyFontFace: "Calibri",
   colors: {
     dk1: INK, lt1: "FFFFFF", dk2: RED, lt2: GREY_BG,
-    accent1: CAT.kirche.c, accent2: CAT.studis.c, accent3: CAT.militaer.c,
-    accent4: CAT.zivil.c, accent5: RED, accent6: "7A7A7A",
-    hlink: CAT.studis.c, folHlink: CAT.kirche.c,
+    accent1: RED, accent2: INK, accent3: GREY_BG,
+    accent4: RED, accent5: INK, accent6: GREY_BG,
+    hlink: RED, folHlink: INK,
   },
 };
 
@@ -74,7 +67,7 @@ txt(
   ],
   { x: RX + 0.3, y: M + 0.25, w: RW - 0.6, h: 1.3, color: "FFFFFF", paraSpaceAfter: 4 }
 );
-rect({ x: RX, y: M + 1.9, w: RW, h: 1.75, fill: { color: GREY_BG } });
+s.addShape(pres.shapes.RECTANGLE, { x: RX, y: M + 1.9, w: RW, h: 1.75, fill: { color: "FFFFFF" }, line: { color: INK, width: 1.5 }, objectName: id("kasten") });
 txt(
   [
     { text: "PASSIVER WIDERSTAND", options: { bold: true, fontSize: 19, charSpacing: 1, breakLine: true } },
@@ -91,21 +84,17 @@ const Y1 = 4.8;
 const Y2 = Y1 + CARD_H + GAP;
 
 function card(x, y, nr, cat, titel, gruppe, warum, wie, personen) {
-  const k = CAT[cat];
-  s.addShape(pres.shapes.RECTANGLE, {
-    x, y, w: CARD_W, h: CARD_H, fill: { color: "FFFFFF" }, line: { color: k.c, width: 1.5 }, objectName: id("karte"),
-  });
-  rect({ x, y, w: CARD_W, h: 0.95, fill: { color: k.c } });
-  txt(String(nr), { x: x + 0.28, y: y + 0.1, w: 0.55, h: 0.8, fontFace: HEAD, fontSize: 40, bold: true, color: "FFFFFF", valign: "middle" });
-  txt(titel, { x: x + 0.9, y: y + 0.1, w: CARD_W - 1.1, h: 0.8, fontFace: HEAD, fontSize: 28, bold: true, color: "FFFFFF", valign: "middle" });
+  rect({ x, y, w: CARD_W, h: CARD_H, fill: { color: GREY_BG } });
+  txt(String(nr), { x: x + 0.28, y: y + 0.15, w: 0.55, h: 0.8, fontFace: HEAD, fontSize: 44, bold: true, color: RED, valign: "middle" });
+  txt(titel, { x: x + 0.9, y: y + 0.15, w: CARD_W - 1.1, h: 0.8, fontFace: HEAD, fontSize: 30, bold: true, color: INK, valign: "middle" });
 
   const ix = x + 0.28;
   const iw = CARD_W - 0.56;
-  txt(gruppe, { x: ix, y: y + 1.12, w: iw, h: 0.4, fontSize: 18, italic: true, color: GREY_TXT });
+  txt(gruppe, { x: ix, y: y + 1.12, w: iw, h: 0.4, fontSize: 18, italic: true, color: INK });
 
   const LBL = 0.95;
   [["Warum?", warum, y + 1.58], ["Wie?", wie, y + 2.28]].forEach(([l, t, yy]) => {
-    txt(l, { x: ix, y: yy, w: LBL, h: 0.35, fontSize: 17, bold: true, color: k.c });
+    txt(l, { x: ix, y: yy, w: LBL, h: 0.35, fontSize: 17, bold: true, color: INK });
     txt(t, { x: ix + LBL, y: yy, w: iw - LBL, h: 0.62, fontSize: 17, lineSpacingMultiple: 1.0 });
   });
 
@@ -119,7 +108,7 @@ function card(x, y, nr, cat, titel, gruppe, warum, wie, personen) {
   let ry = top;
   personen.forEach(([name, info], i) => {
     const rh = (avail * lines[i]) / sum;
-    rect({ x: ix, y: ry, w: iw, h: rh, fill: { color: k.tint } });
+    rect({ x: ix, y: ry, w: iw, h: rh, fill: { color: "FFFFFF" } });
     txt(
       [
         { text: name, options: { bold: true, breakLine: true } },
@@ -176,39 +165,30 @@ card(M + CARD_W + GAP, Y2, 4, "zivil", "Ziviler Widerstand",
 const TY = Y2 + CARD_H + 0.4;
 txt("ZEITLEISTE", { x: M, y: TY, w: 4, h: 0.5, fontFace: HEAD, fontSize: 28, bold: true, color: RED });
 
-// Legende: gleiche Farben wie die Karten
-let lx = M + 4.6;
-Object.values(CAT).forEach((k) => {
-  rect({ x: lx, y: TY + 0.17, w: 0.22, h: 0.22, fill: { color: k.c } });
-  txt(k.name, { x: lx + 0.32, y: TY + 0.08, w: 1.9, h: 0.4, fontSize: 17, color: INK });
-  lx += 2.15;
-});
-
 const LINE_Y = TY + 0.85;
 s.addShape(pres.shapes.LINE, { x: M, y: LINE_Y, w: CW, h: 0, line: { color: INK, width: 2 }, objectName: id("linie") });
 const events = [
-  ["1933", "Edith Stein schreibt an den Papst", "kirche"],
-  ["1937", "Martin Niemöller wird verhaftet", "kirche"],
-  ["1939", "Oskar Schindler übernimmt eine Fabrik in Krakau", "zivil"],
-  ["1942", "Edith Stein wird in Auschwitz ermordet", "kirche"],
-  ["22.02.1943", "Geschwister Scholl hingerichtet", "studis"],
-  ["05.04.1943", "Dietrich Bonhoeffer wird verhaftet", "kirche"],
-  ["20.07.1944", "Das Attentat auf Hitler scheitert", "militaer"],
-  ["09.04.1945", "Bonhoeffer wird im KZ Flossenbürg hingerichtet", "kirche"],
+  ["1933", "Edith Stein schreibt an den Papst"],
+  ["1937", "Martin Niemöller wird verhaftet"],
+  ["1939", "Oskar Schindler übernimmt eine Fabrik in Krakau"],
+  ["1942", "Edith Stein wird in Auschwitz ermordet"],
+  ["22.02.1943", "Geschwister Scholl hingerichtet"],
+  ["05.04.1943", "Dietrich Bonhoeffer wird verhaftet"],
+  ["20.07.1944", "Das Attentat auf Hitler scheitert"],
+  ["09.04.1945", "Bonhoeffer wird im KZ Flossenbürg hingerichtet"],
 ];
 const COL = CW / events.length;
-events.forEach(([d, t, cat], i) => {
+events.forEach(([d, t], i) => {
   const cx = M + i * COL;
-  const k = CAT[cat];
-  rect({ x: cx, y: LINE_Y - 0.13, w: 0.26, h: 0.26, fill: { color: k.c } });
-  txt(d, { x: cx, y: LINE_Y + 0.28, w: COL - 0.15, h: 0.35, fontSize: 18, bold: true, color: k.c });
+  rect({ x: cx, y: LINE_Y - 0.13, w: 0.26, h: 0.26, fill: { color: RED } });
+  txt(d, { x: cx, y: LINE_Y + 0.28, w: COL - 0.15, h: 0.35, fontSize: 18, bold: true, color: INK });
   txt(t, { x: cx, y: LINE_Y + 0.66, w: COL - 0.2, h: 1.1, fontSize: 15, lineSpacingMultiple: 1.0 });
 });
 
 // ---------- Fuß ----------
 const FY = LINE_Y + 1.7;
 const FH = 23.39 - M - FY;
-rect({ x: M, y: FY, w: CARD_W, h: FH, fill: { color: CAT.studis.c } });
+rect({ x: M, y: FY, w: CARD_W, h: FH, fill: { color: RED } });
 txt("„Es lebe die Freiheit!“", { x: M + 0.35, y: FY + 0.25, w: CARD_W - 0.7, h: 0.7, fontFace: HEAD, fontSize: 38, bold: true, color: "FFFFFF" });
 txt(
   "Das rief Hans Scholl vor seiner Hinrichtung am 22.02.1943. Er meinte die Freiheit von der Diktatur, die Meinungsfreiheit und die Gewissensfreiheit.",
